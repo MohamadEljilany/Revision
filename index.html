@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مراجعة القرآن الكريم</title>
+  
+  <style>
+ 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background-size: cover; font-family: 'Noto Naskh Arabic', serif; direction: rtl; color: #10a2ea;
+      display: flex; flex-direction: column; height: 100vh;
+      border: 2px ; border-style: solid; border-bottom: 0px;
+    }
+    #sidebar { display: flex; overflow-x: auto; background: #0077b6; padding: 12px 4px; }
+    #sidebar button { flex: none; margin: 0 4px; padding: 8px 12px; background: #00b4d8; color: #fff;
+      border: none; border-radius: 5px 15px; cursor: pointer; font-weight: bold;
+         /* التوهج والحدود */
+    box-shadow: 
+        0 0 3px 3px rgba(100, 255, 218, 0.5), /* التوهج الداخلي */
+        0 0 3px 3px rgba(100, 255, 218, 0.3); /* التوهج الخارجي */
+    border: 2px solid #64ffda; /* لون حدود الزر */
+    }
+    #sidebar button.active { background: #023e8a; }
+    #content { flex: 1; overflow-y: auto; padding: 12px; }
+    .header { display: flex; align-items: center; justify-content: space-between; border: #90e0ef 1px solid; border-radius: 8px; padding: 10px;
+      margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+    }
+    .header h1 { font-size: 20px; color: #0077b6; }
+    .header span { font-size: 16px; font-weight: bold;}
+    .header-controls { display: flex; align-items: center; gap: 10px; }
+    #resetBtn { padding: 6px 10px; font-size: 14px; border: none; border-radius: 4px;
+      background: #ff6b6b; color: white; cursor: pointer; font-weight: bold;
+    }
+    #targetInput { width: 45px; padding: 5px; border: 1px solid #0077b6;
+      border-radius: 5px; font-size: 14px; text-align: center; font-weight: bold; color: crimson;
+    }
+    .page { background: #fff; padding: 10px; margin-bottom: 10px; border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 8px;
+      transition: background-color 0.3s ease;
+    }
+    .page.highlight { background-color: #90e0ef !important; box-shadow: 0 0 10px #00b4d8; }
+    .label { width: 30px; font-weight: bold; text-align: center; border-radius: 10%;
+      background-color: #48cae4; color: #3d0000; font-size: 12px;
+    }
+    .controls { flex: 1; display: flex; align-items: center; gap: 6px; }
+    textarea { flex: 1; height: 32px; padding: 4px; border: 1px solid #00b4d8;
+      border-radius: 5px; font-size: 14px; resize: none; font-family: inherit;
+      font-weight: bold; width: 50%; background-size: 100% 100%; background-repeat: no-repeat;
+      transition: background-image 0.3s ease; color: red;
+    }
+    .btn { width: 50px; height: 32px; border: none; border-radius: 4px;
+      color: white; font-size: 14px; cursor: pointer; background: #0096c7;
+      position: relative; overflow: hidden; transition: all 0.5s ease;
+    }
+    .show-btn { background: linear-gradient(180deg, #0077b6 60%, #023e8a 100%); color: #fff;
+      font-size: 12px; font-weight: bold; border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,119,182,0.25), inset 0 2px 6px rgba(255,255,255,0.18);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .show-btn:active { transform: translateY(2px) scale(0.97);
+      box-shadow: 0 2px 6px rgba(0,119,182,0.18), inset 0 1px 3px rgba(0,0,0,0.10);
+      background: linear-gradient(180deg, #023e8a 60%, #0077b6 100%);
+    }
+    .count-btn { background: linear-gradient(180deg, #14A36B 60%, #0c7c4a 100%); color: #fff;
+      font-size: 18px; font-weight: bold; border-radius: 8px;
+   /* التوهج والحدود */
+    box-shadow: 
+        0 0 3px 2px rgba(100, 255, 218, 0.5), /* التوهج الداخلي */
+        0 0 5px 3px rgba(130, 4, 234, 0.3); /* التوهج الخارجي */
+    border: 2px solid #eade00; /* لون حدود الزر */      transition: transform 0.3s, box-shadow 0.2s;
+    }
+    .count-btn:active { transform: translateY(2px) scale(0.8);
+      box-shadow: 0 2px 6px rgba(0,119,182,0.18), inset 0 1px 3px rgba(0,0,0,0.10);
+      background: linear-gradient(180deg, #023e8a 60%, #0077b6 100%);
+    }
+    #overlay { position: fixed; top:0; right:0; bottom:0; left:0;
+      display: none; justify-content: center; align-items: center; flex-direction: column;
+      background:#fff; z-index: 999; padding:0; margin:0;
+    }
+    #pageImage { position:absolute; top:0; left:0; width:100%; height:100%; max-width:none;
+      object-fit: contain; display:block; margin:0; border:none; border-radius:0; box-shadow:none;
+      touch-action: none; background:#fff; transition: opacity 0.4s, transform 0.4s; z-index:0;
+    }
+    #overlay img.slide { opacity: 0; transform: translateX(60px); }
+    /* #closeBtn { position: absolute; bottom:10px; left:50%; transform:translateX(-50%);
+      z-index:1001; background:#ff6b6b; color:white; padding:10px 20px;
+      border:none; border-radius:6px; font-size:16px; font-weight:bold;
+    } */
+    #overlayCounterBtn { position:absolute; top:10px; left:50%; transform:translateX(-50%);
+      background-color:#0de853; color:white; font-size:15px; font-weight:bold;
+      border:none; padding:10px 20px; border-radius:8px; cursor:pointer; z-index:1002;
+    }
+    #overlayPartNum, #overlayPageNum { position:absolute; top:10px; font-size:15px;
+      font-weight:bold; color:#fff; background:#00b4d8; padding:3px 7px;
+      border-radius:8px; z-index:1003; opacity:0.95;
+    }
+    #overlayPartNum { right:24px; }
+    #overlayPageNum { left:24px; }
+    
+    #bottomNav { position:fixed; bottom:0; left:0; right:0; height:40px;
+      background:rgba(135, 189, 243, 0.75); backdrop-filter:blur(6px); display:flex;
+      justify-content:space-around; align-items:center; border-top:2px solid #e6d6d6; z-index:1000;    border-radius: 1px 40px;
+
+    }
+    #bottomNav button { flex:1; background:none; border:none; color:rgb(247, 8, 8);
+      font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+      height:100%;
+    }
+    #bottomNav button:hover { transform:scale(1.2); color:#90e0ef; }
+    body.overlay-active #bottomNav { display:none; }
+    #calendarContainer {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr); /* 7 أيام */
+  gap: 4px;
+  padding: 10px;
+}
+
+  #settingsMenu.glass {
+    position: absolute;
+    bottom: 50px;
+    right: 10px;
+    display: none;
+    flex-direction: column;
+    padding: 12px;
+    background: rgb(255, 255, 255);
+    border: 1px solid rgb(12, 231, 223);
+    backdrop-filter: blur(10px) saturate(180%);
+    -webkit-backdrop-filter: blur(10px) saturate(180%);
+    border-radius: 1px 40px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    color: #07a8e8;
+    z-index: 1050;
+    min-width: 180px;
+  opacity: 90%;
+  }
+
+  #settingsMenu.glass button {
+    color: rgb(255, 255, 255);
+    border: none;
+    padding: 5px 3px;
+    margin: 4px 0;
+    text-align: right;
+    cursor: pointer;
+    font-size:small;
+    border-radius: 6px;
+    font-weight: bold;
+    border-color: rgb(5, 220, 227);
+    border: 2px;
+    border-bottom-style: dashed;
+    border-color: rgb(5, 153, 227);
+background-color: #00b4d8 
+  }
+
+  #settingsMenu.glass button:hover {
+    background: rgba(4, 130, 215, 0.2);
+    transform: translateX(-4px);
+  }
+.backBtn {
+  background: linear-gradient(145deg, #cdeffc, #90e0ef);
+  border: none;
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #023047;
+  border-radius: 12px;
+  box-shadow:
+    0 4px 6px rgba(0, 0, 0, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.backBtn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 12px rgba(0, 0, 0, 0.2),
+    inset 0 2px 2px rgba(255, 255, 255, 0.5);
+}
+
+.backBtn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.2),
+    0 1px 2px rgba(255, 255, 255, 0.3);
+    background-color: #0de853;
+}
+
+#importantSitesList a {
+  display: block;
+  padding: 10px 12px;
+  margin: 4px 0;
+  text-decoration: none;
+  color: white;
+  font-weight: 500;
+  background: linear-gradient(145deg, #f66f07, #0096c7);
+  border-radius: 8px;
+  box-shadow: 2px 2px 6px linear-gradient(145deg, #c30b0b, #f3db08);
+  transition: all 0.2s ease-in-out;
+}
+
+#importantSitesList a:hover {
+  background: linear-gradient(145deg, #0096c7, #00b4d8);
+  transform: scale(1.05);
+  box-shadow: 3px 3px 10px rgba(0,0,0,0.4);
+}
+
+#importantSitesList {
+  display: none;
+  margin-top: 8px;
+  width: 160px;
+  padding: 0;
+  list-style: none;
+  max-height: 200px; 
+  overflow-y: auto;
+  background: rgba(0,0,0,0.5);
+  border-radius: 8px;
+  backdrop-filter: blur(6px); /* تأثير زجاجي شفاف */
+  padding: 6px;
+}
+/* الحاوية العلوية للإضافة */
+.task-input-container {
+  display: flex;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  background: #fdfdfd; /* خلفية فاتحة */
+  padding: 10px 20px;
+  border-bottom: 1px solid #e0e0e0;
+  z-index: 10;
+}
+
+/* خانة إدخال المهمة */
+#newTaskInput {
+  flex: 1;
+  border: 2px solid #c6f6d5;
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 14px;
+}
+
+#newTaskInput:focus {
+  border-color: #2a7f62;
+  outline: none;
+}
+
+/* زر إضافة المهمة */
+.task-input-container button {
+  background: #2a7f62;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  transition:  0.3s;
+}
+
+.task-input-container button:hover {
+  background: #25684f;
+}
+
+/* زر إضافة مهمة */
+.task-input-container button {
+  background: linear-gradient(to bottom, #4dff88, #009933);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 3px #006622;
+  transition: all 0.2s ease;
+}
+.task-input-container button:hover {
+  background: linear-gradient(to bottom, #66ff99, #00b33c);
+}
+.task-input-container button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px #006622;
+}
+
+/* زر التذكير */
+.reminder-btn {
+  background: linear-gradient(to bottom, #4da6ff, #0059b3);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 3px #003d80;
+  transition: all 0.2s ease;
+}
+.reminder-btn:hover {
+  background: linear-gradient(to bottom, #66b3ff, #004080);
+}
+.reminder-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px #003366;
+}
+
+/* زر إلغاء التذكير */
+.cancel-reminder {
+  background: linear-gradient(to bottom, #ff9933, #cc6600);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 3px #994d00;
+  transition: all 0.2s ease;
+}
+.cancel-reminder:hover {
+  background: linear-gradient(to bottom, #ffad5c, #b35900);
+}
+.cancel-reminder:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px #804000;
+}
+
+/* زر الحذف */
+.delete-btn {
+  background: linear-gradient(to bottom, #ff4d4d, #cc0000);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: 0 3px #990000;
+  transition: all 0.2s ease;
+}
+.delete-btn:hover {
+  background: linear-gradient(to bottom, #ff6666, #b30000);
+}
+.delete-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px #800000;
+}
+
+
+/* li كحاوية */
+.task-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px;
+  margin-bottom: 6px;
+  background: #f1f1f1;
+  border-radius: 6px;
+  gap: 10px;
+}
+/*=========================  زر تمت المهمة =========================*/
+@keyframes bounceIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.3) rotate(-30deg);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.2) rotate(10deg);
+    }
+    70% {
+        transform: scale(0.9) rotate(-5deg);
+    }
+    100% {
+        transform: scale(1) rotate(0);
+    }
+}
+
+.check-bounce {
+    animation: bounceIn 0.6s cubic-bezier(.68,-0.55,.27,1.55) forwards;
+}
+
+/* اليسار مرن ويسمح بلف النص */
+.task-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0; /* ✳️ مهم جداً لالتفاف النص داخل flex */
+}
+
+/* النص نفسه */
+.task-text {
+  flex: 1;
+  min-width: 0;       /* ✳️ مهم */
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.4;
+}
+#stopwatch {
+  position: fixed;
+  bottom: 2px;
+  left: 1px;
+  background: rgba(0, 0, 0, 0.75);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: monospace;
+  z-index: 9999; /* يطفو فوق كل العناصر */
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  opacity: 0.7;
+}
+
+#stopwatchTime {
+  font-weight: bold;
+}
+#bottomControls {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;              /* مسافة بين الأزرار */
+  align-items: center;
+  z-index: 1002;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.2), 0 4px 8px rgba(0,0,0,0.1);
+}
+
+#audioControls {
+  display: flex;
+  gap: 5px;
+}
+
+#closeBtn {
+  background: #ff6b6b;
+  color: white;
+  padding: 8px 8px;
+  border: none;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#audioControls button {
+  background: #32a0ea;
+  color: rgb(255, 255, 255);
+  border: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  opacity: 0.9;
+     /* التوهج والحدود */
+    box-shadow: 
+        0 0 5px 2px rgba(100, 255, 218, 0.5), /* التوهج الداخلي */
+        0 0 10px 5px rgba(100, 255, 218, 0.3); /* التوهج الخارجي */
+    border: 2px solid #64ffda; /* لون حدود الزر */
+}
+#audioControls button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+/* ================== Speed Control Dropdown ================== */
+
+.speed-select {
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: bold;
+  color: #e21212;
+  background: linear-gradient(145deg, #03d1e4, #00b4d8);
+  /* التوهج والحدود */
+    box-shadow: 
+        0 0 5px 2px rgba(100, 255, 218, 0.5), /* التوهج الداخلي */
+        0 0 10px 5px rgba(100, 255, 218, 0.3); /* التوهج الخارجي */
+    border: 2px solid #64ffda; /* لون حدود الزر */
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+
+
+/* عند الضغط */
+.speed-select:active {
+  transform: translateY(1px) scale(0.97);
+  background: linear-gradient(145deg, #023e8a, #0077b6);
+}
+
+  
+/* ===== إضافات ===== */
+#overlayTopCenter { position:absolute; top:10px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:3px; z-index:1002; }
+.otc-row { display:flex; gap:8px; align-items:center; }
+#overlayTopCenter #overlayCounterBtn { position:static; transform:none; padding:8px 12px; }
+#quranPlayBtn { background:#7b2ff7; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-size:14px; font-weight:bold; cursor:pointer; font-family:inherit; box-shadow:0 0 6px rgba(255,255,255,.6); }
+#quranReciterName { font-size:10px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.7); }
+.fajr-info { text-align:center; font-size:11px; color:#0077b6; line-height:1.7; margin:6px 0 2px; }
+.fajr-info b { font-size:12px; color:#023e8a; }
+.fajr-info small { display:block; font-size:9px; color:#6b7c8a; }
+#calResetBtn { display:block; margin:8px auto; padding:6px 12px; background:#ff6b6b; color:#fff;
+  border:none; border-radius:6px; cursor:pointer; font-weight:bold; font-family:inherit; }
+.task-reminder { background:#fff3b0 !important; box-shadow:0 0 8px #f5c400; }
+
+</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0077b6">
+</head>
+<body>
+
+<nav id="sidebar"></nav>
+
+<section id="content">
+  <div class="header">
+    <h1 id="partTitle">الجزء</h1>
+    <span>الإجمالي: <span id="partTotal">0</span></span>
+    <div class="header-controls">
+      <input type="number" id="targetInput" placeholder="الهدف" min="1">
+      <button id="resetBtn">محو العداد </button>
+    </div>
+  </div>
+  <div id="pagesContainer"></div>
+</section>
+<div id="overlay">
+  <span id="overlayPartNum"></span>
+  <span id="overlayPageNum"></span>
+  <div id="overlayTopCenter"><div class="otc-row"><button id="overlayCounterBtn"></button><button id="quranPlayBtn">▶️ استماع</button></div><span id="quranReciterName"></span></div>
+  <img id="pageImage" alt="صورة الصفحة">
+
+<div id="bottomControls">
+  <div id="audioControls">
+    <button id="recordBtn">🎙️ تسجيل</button>
+    <button id="stopBtn" disabled>⏹️ حفظ</button>
+    <button id="playBtn" disabled>▶️ تشغيل</button>
+    <button id="deleteAudioBtn" disabled>🗑️ حذف</button>
+    <!-- ✅ قائمة التحكم بسرعة التشغيل -->
+<select id="speedControl" class="speed-select">
+  <option value="0.5">0.5x</option>
+  <option value="1" selected>1x</option>
+  <option value="1.5">1.5x</option>
+  <option value="2">2x</option>
+</select>
+
+
+  </div>
+  <button id="closeBtn">إغلاق</button>
+</div>
+
+</div>
+
+
+<div id="bottomNav">
+    <button title="الإعدادات"> 🧰</button>
+    <button title="الملاحظات">🧷</button>
+    <button title="الرئيسية">🏠</button>
+</div>
+
+<div id="settingsMenu" class="glass">
+  <hr style="margin: 4px 0;">
+  
+  <button id="importantSitesBtn" style="padding:8px 12px; display:block; width:160px; text-align:right;">🌐 مواقع مهمة</button>
+  <ul id="importantSitesList" style="display:none; margin-top:8px; width:160px; padding:0; list-style:none;">
+    <li><a href="https://www.quran.com/" target="_blank" rel="noopener" style="display:block; padding:8px; text-decoration:none;">📖 موقع قران</a></li>
+    <li><a href="https://www.altafsir.com/" target="_blank" rel="noopener" style="display:block; padding:8px; text-decoration:none;">📚 التفسير</a></li>
+    <li><a href="https://sunnah.com/" target="_blank" rel="noopener" style="display:block; padding:8px; text-decoration:none;">🕌 السنة</a></li>
+    <li><a href="https://islamqa.info/" target="_blank" rel="noopener" style="display:block; padding:8px; text-decoration:none;">💡اسلام س ج</a></li>
+  </ul>
+
+
+  <button class="settingsOption" data-target="generalNotesSection" style="padding:8px 12px; display:block; width:160px; text-align:right;">📒 نوتة عامة</button>
+  <button class="settingsOption" data-target="tasksSection" style="padding:8px 12px; display:block; width:160px; text-align:right;">✅ المهام اليومية</button>
+  <button class="settingsOption" data-target="logSection" style="padding:8px 12px; display:block; width:160px; text-align:right;">🗓️ السجل اليومي</button>
+  <button class="settingsOption" data-target="calendarSection" style="padding:8px 12px; display:block; width:160px; text-align:right;">📅 المراجعة اليومية</button>
+  <button id="deleteAllAudioBtn" style="padding:8px 12px; display:block; width:160px; text-align:right; ">🗑️ حذف جميع التسجيلات</button>
+
+</div>
+
+<div id="generalNotesSection" class="extra-section" style="display:none; padding:20px;">
+  <button class="backBtn" onclick="backToMain()">↩️ رجوع</button>
+  <h2>📒 نوتة عامة</h2>
+  <textarea id="generalNoteArea" style="width:100%; height:300px;"></textarea>
+</div>
+
+<div id="tasksSection" class="extra-section" style="display:none; padding:0;">
+  <button class="backBtn" onclick="backToMain()">↩️ رجوع</button>
+  <h2 style="padding:10px 20px; margin:0;">✅ المهام اليومية</h2>
+  <div class="task-input-container">
+    <input id="newTaskInput" type="text" placeholder="أضف مهمة جديدة">
+    <button onclick="addTask()">➕ إضافة</button>
+  </div>
+  <ul id="taskList" style="margin:0; padding:10px 10px; list-style:none;"></ul>
+</div>
+
+<div id="logSection" class="extra-section" style="display:none; padding:20px;">
+  <button class="backBtn" onclick="backToMain()">↩️ رجوع</button>
+  <h2>🗓️ السجل اليومي</h2>
+  <textarea id="dailyLogArea" style="width:100%; height:300px;"></textarea>
+</div>
+
+<div id="calendarSection" class="extra-section" style="display:none; padding: 20px;">
+  <button class="backBtn" onclick="backToMain()">↩️ رجوع</button>
+  <h2>📅 اجمالي المراجعة اليومي</h2>
+  <div id="fajrInfo" class="fajr-info"></div>
+  <button id="calResetBtn">🗑️ محو السجل</button>
+  <div id="calendarContainer" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 20px;"></div>
+</div>
+<!-- 🕒 Stopwatch عائم -->
+<div id="stopwatch">
+  <span id="stopwatchTime">00:00:00</span>
+</div>
+
+<script>
+// ====================================================================================
+// عنوان: تطبيق مراجعة القرآن الكريم
+// الوصف: تطبيق ويب تفاعلي لمتابعة مراجعة القرآن، يشمل عرض الصفحات، تتبع مرات المراجعة، إضافة ملاحظات،
+//         وإدارة المهام اليومية، بالإضافة إلى تقويم لتتبع التقدم.
+// ====================================================================================
+
+(() => {
+  // ==================== المتغيرات والثوابت الأساسية ====================
+// 🕒 Stopwatch Variables
+let stopwatchSeconds = 0;
+let stopwatchInterval;
+
+// 🕒 بدء العداد بمجرد تحميل الصفحة
+window.addEventListener("load", () => {
+  startStopwatch();
+});
+
+function startStopwatch() {
+  stopwatchInterval = setInterval(() => {
+    stopwatchSeconds++;
+    document.getElementById("stopwatchTime").textContent = formatTime(stopwatchSeconds);
+  }, 1000);
+}
+
+function formatTime(sec) {
+  let hours = String(Math.floor(sec / 3600)).padStart(2, '0');
+  let minutes = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+  let seconds = String(sec % 60).padStart(2, '0');
+  return `${hours}:${minutes}:${seconds}`;
+}
+
+  // تحديد نوع المصحف (عادي أو تجويد) من الذاكرة المحلية
+
+  // إنشاء مصفوفة (Array) تحتوي على نطاقات الصفحات لكل جزء من القرآن (من 1 إلى 30)
+  const parts = Array.from({length: 30}, (_, i) => {
+    const start = i * 20 + 2;
+    const end = i === 29 ? 604 : start + 19;
+    return [start, end];
+  });
+  
+  // تحميل بيانات عداد المراجعات والملاحظات من الذاكرة المحلية
+  const counts = JSON.parse(localStorage.getItem("counts") || "{}");
+  const notes = JSON.parse(localStorage.getItem("notes") || "{}");
+  
+  // تحميل قيمة الهدف (عدد مرات المراجعة المطلوبة للصفحة)
+  let target = parseInt(localStorage.getItem("target") || "10");
+  
+  // تحديد الجزء الحالي الذي يظهر للمستخدم
+  let current = parseInt(localStorage.getItem("lastPart") || "0");
+  
+  // متغيرات لتتبع الصفحات والحالة
+  let highlightedPage = null;
+  let currentImagePage = null;
+
+// ==================== قاعدة بيانات IndexedDB ====================
+let db;
+const request = indexedDB.open("QuranReviewDB", 1);
+
+request.onupgradeneeded = function(e) {
+  db = e.target.result;
+  db.createObjectStore("audioStore", { keyPath: "page" });
+};
+
+request.onsuccess = function(e) {
+  db = e.target.result;
+};
+
+request.onerror = function(e) {
+  console.error("❌ IndexedDB Error:", e);
+};
+// 🎙️ تسجيل الصوت
+let mediaRecorder;
+let audioChunks = {};
+let audioPlayer = new Audio();
+
+// حفظ تسجيل في IndexedDB
+function saveAudio(page, blob) {
+  const transaction = db.transaction(["audioStore"], "readwrite");
+  const store = transaction.objectStore("audioStore");
+  store.put({ page: page, audio: blob });
+}
+
+// تحميل تسجيل لصفحة
+function loadAudio(page, callback) {
+  const transaction = db.transaction(["audioStore"], "readonly");
+  const store = transaction.objectStore("audioStore");
+  const request = store.get(page);
+
+  request.onsuccess = function() {
+    if (request.result) {
+      callback(URL.createObjectURL(request.result.audio));
+    } else {
+      callback(null);
+    }
+  };
+}
+
+// حذف تسجيل صفحة
+function deleteAudio(page) {
+  const transaction = db.transaction(["audioStore"], "readwrite");
+  const store = transaction.objectStore("audioStore");
+  store.delete(page);
+}
+
+// حذف جميع التسجيلات
+function clearAllAudio() {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(["audioStore"], "readwrite");
+    const store = transaction.objectStore("audioStore");
+    const req = store.clear();
+
+    req.onsuccess = () => {
+      console.log("🗑️ تم مسح جميع التسجيلات");
+      resolve();
+    };
+    req.onerror = (e) => {
+      console.error("❌ خطأ أثناء المسح:", e);
+      reject(e);
+    };
+  });
+}
+// ✅ عنصر التحكم بسرعة الصوت
+const speedControl = document.getElementById("speedControl");
+if (speedControl) {
+  speedControl.addEventListener("change", () => {
+    audioPlayer.playbackRate = parseFloat(speedControl.value);
+    console.log("🎵 سرعة التشغيل:", audioPlayer.playbackRate);
+  });
+}
+
+// عناصر التحكم
+const recordBtn = document.getElementById("recordBtn");
+const stopBtn = document.getElementById("stopBtn");
+const playBtn = document.getElementById("playBtn");
+const deleteAudioBtn = document.getElementById("deleteAudioBtn");
+
+// تحديث الأزرار حسب وجود تسجيل
+function updateAudioControls(page) {
+  if (!page) {
+    playBtn.disabled = true;
+    deleteAudioBtn.disabled = true;
+    return;
+  }
+
+  loadAudio(page, (src) => {
+    if (src) {
+      playBtn.disabled = false;
+      deleteAudioBtn.disabled = false;
+    } else {
+      playBtn.disabled = true;
+      deleteAudioBtn.disabled = true;
+    }
+  });
+}
+
+// بدء التسجيل
+// بدء التسجيل
+recordBtn.onclick = async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert("❌ المتصفح لا يدعم التسجيل الصوتي");
+    return;
+  }
+  
+  try {
+    // 🎤 طلب الوصول إلى الميكروفون
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    
+    // إنشاء MediaRecorder بعد الحصول على الإذن
+    const mt = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+    mediaRecorder = new MediaRecorder(stream, mt ? { mimeType: mt, audioBitsPerSecond: 256000 } : undefined);
+
+    audioChunks[currentImagePage] = [];
+
+    mediaRecorder.ondataavailable = e => {
+      if (e.data.size > 0) {
+        audioChunks[currentImagePage].push(e.data);
+      }
+    };
+
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks[currentImagePage], { type: mediaRecorder.mimeType || "audio/webm" });
+      saveAudio(currentImagePage, blob);
+      updateAudioControls(currentImagePage);
+      loadAudio(currentImagePage, (src) => {
+    if (src) {
+      audioPlayer.src = src;
+      playBtn.disabled = false;
+      deleteAudioBtn.disabled = false;
+    }
+  });
+    };
+
+    mediaRecorder.start();
+    recordBtn.disabled = true;
+    stopBtn.disabled = false;
+    quranAudio.pause();
+    alert("✅ بدأ التسجيل");
+
+  } catch (err) {
+    // 🚫 التعامل مع الأخطاء أو رفض المستخدم
+    console.error("❌ فشل الوصول للميكروفون:", err);
+    if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+      alert("⚠️ يجب السماح بالوصول للميكروفون لتتمكن من التسجيل.");
+    } else {
+      alert(`❌ حدث خطأ: ${err.message}`);
+    }
+  }
+};
+// إيقاف التسجيل
+stopBtn.onclick = () => {
+  mediaRecorder.stop();
+  recordBtn.disabled = false;
+  stopBtn.disabled = true;
+  alert("✅ تم حفظ التسجيل بنجاح!");
+};
+
+// تشغيل التسجيل
+// تشغيل/إيقاف مؤقت للتسجيل
+playBtn.onclick = () => {
+  quranAudio.pause();
+  // لو في ملف مُحمَّل بالفعل
+  if (audioPlayer.src) {
+    if (audioPlayer.paused) {
+      // 🔊 لو متوقف مؤقت → نكمل من حيث توقف
+      audioPlayer.play();
+      playBtn.textContent = "⏸️ إيقاف ";
+    } else {
+      // ⏸️ لو شغال → نوقف مؤقت
+      audioPlayer.pause();
+      playBtn.textContent = "▶️ تشغيل";
+    }
+  } else {
+    // 📂 لو مفيش تسجيل مُحمَّل → نحمله ونشغله من البداية
+    loadAudio(currentImagePage, (src) => {
+      if (src) {
+        audioPlayer.src = src;
+        audioPlayer.play();
+        playBtn.textContent = "⏸️ إيقاف ";
+      }
+    });
+  }
+};
+
+// لما ينتهي الصوت يرجع الزر لحالته الأصلية
+audioPlayer.onended = () => {
+  playBtn.textContent = "▶️ تشغيل";
+};
+
+function clearPlayer() {
+  if (audioPlayer && !audioPlayer.paused) {
+    audioPlayer.pause();
+  }
+  audioPlayer.removeAttribute("src"); // إلغاء الرابط
+  audioPlayer.load(); // إعادة تهيئة المشغل
+  playBtn.textContent = "▶️ تشغيل";
+}
+
+// حذف التسجيل الحالي
+deleteAudioBtn.onclick = () => {
+  if (confirm("هل تريد حذف التسجيل لهذه الصفحة؟")) {
+    deleteAudio(currentImagePage);
+    updateAudioControls(currentImagePage);
+  }
+};
+
+// 🗑️ حذف جميع التسجيلات
+document.getElementById("deleteAllAudioBtn").onclick = async () => {
+  if (confirm("هل تريد حذف جميع التسجيلات الصوتية؟")) {
+    try {
+      await clearAllAudio();   // ✅ مسح من قاعدة البيانات IndexedDB
+      clearPlayer();           // ✅ مسح الصوت الجاري من المشغل
+      updateAudioControls(currentImagePage); // ✅ تحديث حالة الأزرار
+      alert("🗑️✅ تم حذف جميع التسجيلات");
+    } catch (e) {
+      alert("❌ حدث خطأ أثناء الحذف");
+      console.error(e);
+    }
+  }
+};
+
+
+
+
+  // ==================== تحديد عناصر واجهة المستخدم (DOM Elements) ====================
+
+  const sb = document.getElementById("sidebar"),
+    title = document.getElementById("partTitle"),
+    totalEl = document.getElementById("partTotal"),
+    container = document.getElementById("pagesContainer"),
+    overlay = document.getElementById("overlay"),
+    pageImage = document.getElementById("pageImage"),
+    closeBtn = document.getElementById("closeBtn"),
+    resetBtn = document.getElementById("resetBtn"),
+    overlayCounterBtn = document.getElementById("overlayCounterBtn"),
+    targetInput = document.getElementById("targetInput");
+
+  // ==================== الدوال الأساسية ====================
+
+  /**
+   * دالة لحفظ جميع البيانات (العدادات والملاحظات والهدف) في الذاكرة المحلية.
+   */
+  const save = () => {
+    localStorage.setItem("counts", JSON.stringify(counts));
+    localStorage.setItem("notes", JSON.stringify(notes));
+    localStorage.setItem("target", target);
+  };
+
+  /**
+   * دالة لتنظيف النص ومنع حقن HTML (Sanitize).
+   * @param {string} str - النص المراد تنظيفه.
+   * @returns {string} - النص النظيف.
+   */
+  const sanitize = str => {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  };
+
+  /**
+   * دالة لتنسيق أرقام الصفحات بثلاثة أرقام (مثال: 5 -> 005).
+   * @param {number} p - رقم الصفحة.
+   * @returns {string} - رقم الصفحة المنسق.
+   */
+  function fmt(p) { return p.toString().padStart(3, '0'); }
+
+  /**
+   * دالة لعرض صفحات جزء معين.
+   * @param {number} i - رقم الجزء (من 0 إلى 29).
+   */
+  function renderPart(i) {
+    // حفظ رقم الجزء الحالي وتحديث واجهة المستخدم
+    current = i;
+    localStorage.setItem("lastPart", i);
+    sb.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+    sb.children[i].classList.add("active");
+    sb.children[i].scrollIntoView({behavior: "smooth", inline: "center"});
+    
+    // استعراض نطاق الصفحات للجزء المحدد
+    const [s, e] = parts[i];
+    title.textContent = `الجزء ${i + 1}`;
+    container.innerHTML = "";
+    let total = 0;
+    
+    // إنشاء بطاقات الصفحات
+    for (let p = s; p <= e; p++) {
+      const count = counts[p] || 0;
+      total += count;
+      const percent = target > 0 ? Math.min((count / target) * 100, 100) : 0;
+      const bg = `linear-gradient(to left, #c6f6d5 ${percent}%, transparent ${percent}%)`;
+      const card = document.createElement("div");
+      card.className = "page";
+      if (highlightedPage === p) card.classList.add("highlight");
+      
+      card.innerHTML = `
+        <span class="label">${p}</span>
+        <div class="controls">
+          <button class="btn count-btn">${count}</button>
+          <textarea placeholder="بداية الصفحة" style="background-image:${bg}; "></textarea>
+          <button class="btn show-btn">عرض</button>
+        </div>`;
+        
+      const btnCount = card.querySelector(".count-btn"),
+            ta = card.querySelector("textarea"),
+            btnShow = card.querySelector(".show-btn");
+            
+      ta.value = notes[p] || "";
+
+      // حدث النقر على زر العد
+      btnCount.onclick = () => {
+        
+        counts[p] = (counts[p] || 0) + 1;
+        highlightedPage = p;
+localStorage.setItem("highlightedPage", highlightedPage);
+
+        // ✅ تسجيل المراجعة في إحصائيات التقويم
+        recordReview();
+
+        save();
+        renderPart(i);
+      };
+
+      // حدث إدخال الملاحظات
+      ta.oninput = () => {
+        notes[p] = ta.value;
+        save();
+      };
+      
+      // حدث النقر على زر "عرض"
+      btnShow.onclick = () => {
+        currentImagePage = p;
+        highlightedPage = p;
+        localStorage.setItem("highlightedPage", highlightedPage);
+
+        showImagePage(p);
+        renderPart(i);
+      };
+      
+      container.appendChild(card);
+    }
+    totalEl.textContent = total;
+  }
+
+  /**
+   * دالة لعرض صورة الصفحة في الشاشة المنبثقة (Overlay).
+   * @param {number} p - رقم الصفحة.
+   */
+  function showImagePage(p) {
+    if (p < 1 || p > 604) return;
+
+    stopQuranAudio();
+    currentImagePage = p;
+    overlay.style.display = 'flex';
+    document.body.classList.add("overlay-active");
+    // ✅ إخفاء stopwatch
+  document.getElementById("stopwatch").style.display = "none";
+  updateAudioControls(p); // ✅ تحديث أزرار التسجيل عند فتح صفحة
+  clearPlayer(); // ✅ إلغاء أي صوت قديم
+  updateAudioControls(p); // ✅ تحديث أزرار التسجيل عند فتح صفحة
+    pageImage.classList.add('slide');
+    pageImage.onload = () => pageImage.classList.remove('slide');
+
+    // تحميل صورة الصفحة من الإنترنت (مع الانتقال تلقائيًا لمصدر بديل عند الفشل)
+    imgSrcIdx = 0;
+    pageImage.src = IMAGE_SOURCES[0](p);
+
+    // تحديث المعلومات في الشاشة المنبثقة
+    overlayCounterBtn.textContent = ` (${counts[p] || 0})`;
+    const partIndex = parts.findIndex(([s, e]) => p >= s && p <= e);
+    document.getElementById("overlayPartNum").textContent = `الجزء ${partIndex + 1}`;
+    document.getElementById("overlayPageNum").textContent = `صفحة ${p}`;
+    localStorage.setItem("lastPage", p);
+  }
+
+  // ==================== معالجة الأحداث (Event Listeners) ====================
+
+  // عند النقر على زر العد في الشاشة المنبثقة
+  overlayCounterBtn.onclick = () => {
+    if (!currentImagePage) return;
+    counts[currentImagePage] = (counts[currentImagePage] || 0) + 1;
+    highlightedPage = currentImagePage;
+
+    // ✅ تسجيل المراجعة في التاريخ الحالي
+    recordReview();
+
+    save();
+    overlayCounterBtn.textContent = ` (${counts[currentImagePage]})`;
+    renderPart(current);
+  };
+
+  // مصادر صور المصحف (مصحف المدينة) بالترتيب: الأعلى جودة أولًا، والأخير نسخة احتياطية
+  const IMAGE_SOURCES = [
+    p => `https://android.quran.com/data/width_1260/page${fmt(p)}.png`,
+    p => `https://android.quran.com/data/width_1024/page${fmt(p)}.png`,
+    p => `https://android.quran.com/data/width_800/page${fmt(p)}.png`,
+    p => `https://lets-files2.s3.us-west-1.amazonaws.com/Quran-img/page${fmt(p)}.png`
+  ];
+  let imgSrcIdx = 0;
+  pageImage.addEventListener("error", () => {
+    if (!currentImagePage) return;                 // الخطأ الناتج عن تفريغ الصورة عند الإغلاق
+    imgSrcIdx++;
+    if (imgSrcIdx < IMAGE_SOURCES.length) {
+      pageImage.src = IMAGE_SOURCES[imgSrcIdx](currentImagePage);
+    } else {
+      pageImage.classList.remove("slide");
+      alert("⚠️ تعذر تحميل صورة الصفحة. تأكد من الاتصال بالإنترنت.");
+    }
+  });
+
+  // عند النقر على زر الإغلاق في الشاشة المنبثقة
+  closeBtn.onclick = () => {
+    stopQuranAudio();
+    overlay.style.display = 'none';
+    pageImage.src = '';
+    currentImagePage = null;
+    document.body.classList.remove("overlay-active");
+    // ✅ إظهار stopwatch من جديد
+  document.getElementById("stopwatch").style.display = "block";
+  };
+
+  // معالجة السحب على صورة المصحف للانتقال بين الصفحات
+  pageImage.addEventListener('touchstart', e => window._touchStart = e.touches[0].clientX);
+  pageImage.addEventListener('touchend', e => {
+    const delta = e.changedTouches[0].clientX - window._touchStart;
+    if (Math.abs(delta) > 50) showImagePage(currentImagePage + (delta > 0 ? 1 : -1));
+  });
+
+  // عند النقر على زر تصفير العداد
+  resetBtn.onclick = () => {
+    if (confirm("هل تريد تصفير العدادات؟")) {
+      Object.keys(counts).forEach(k => delete counts[k]);
+      // Object.keys(notes).forEach(k => delete notes[k]); // هذا السطر مُعطل
+      save();
+      renderPart(current);
+    }
+  };
+
+  // معالجة تغيير قيمة الهدف (target)
+  targetInput.value = target;
+  targetInput.onchange = () => {
+    const v = parseInt(targetInput.value) || 1;
+    target = v > 0 ? v : 1;
+    save();
+    renderPart(current);
+  };
+
+  // ==================== جزء الإعدادات والقوائم الإضافية ====================
+
+  // ⚙️ إظهار / إخفاء قائمة الإعدادات
+  const settingsBtn = document.querySelector('#bottomNav button[title="الإعدادات"]');
+  const settingsMenu = document.getElementById('settingsMenu');
+  
+  // إظهار وإخفاء قائمة الإعدادات
+  settingsBtn.addEventListener('click', () => {
+    settingsMenu.style.display = settingsMenu.style.display === 'block' ? 'none' : 'block';
+  });
+
+  // 🧠 إظهار الأقسام الإضافية (مثل التقويم والملاحظات)
+  document.querySelectorAll('.settingsOption').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.extra-section').forEach(sec => sec.style.display = 'none');
+      document.getElementById('content').style.display = 'none';
+      settingsMenu.style.display = 'none';
+      const targetSection = document.getElementById(btn.dataset.target);
+      targetSection.style.display = 'block';
+
+      // ✅ إذا كان القسم هو التقويم، قم بتوليده
+      if (btn.dataset.target === "calendarSection") {
+        generateCalendar();
+      }
+    });
+  });
+
+  // ↩️ دالة للعودة إلى الواجهة الرئيسية
+  window.backToMain = function () {
+    document.querySelectorAll('.extra-section').forEach(sec => sec.style.display = 'none');
+    document.getElementById('content').style.display = 'block';
+  };
+
+  // 📒 حفظ النوتة العامة
+  const generalNoteArea = document.getElementById('generalNoteArea');
+  generalNoteArea.value = localStorage.getItem('generalNote') || '';
+  generalNoteArea.oninput = () => localStorage.setItem('generalNote', generalNoteArea.value);
+
+  // 🗓️ حفظ السجل اليومي
+  const dailyLogArea = document.getElementById('dailyLogArea');
+  dailyLogArea.value = localStorage.getItem('dailyLog') || '';
+  dailyLogArea.oninput = () => localStorage.setItem('dailyLog', dailyLogArea.value);
+
+  // ==================== إدارة المهام اليومية ====================
+
+  const newTaskInput = document.getElementById('newTaskInput');
+  const taskList = document.getElementById('taskList');
+  let tasks = JSON.parse(localStorage.getItem('tasksList') || '[]');
+// ⏰ تنسيق وقت مختصر (س:د)
+function formatTimeHM(ms) {
+  const d = new Date(ms);
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+// 🔊 صوت تنبيه بسيط
+function playBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 880;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.3, ctx.currentTime + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+    osc.stop(ctx.currentTime + 0.5);
+  } catch (e) {
+    // تجاهل لو رفض المتصفح
+  }
+}
+
+// 🔔 عرض التذكير (إشعار + اهتزاز + تلوين المهمة)
+function showReminder(task, indexInUI) {
+  const notify = () => {
+    try {
+      new Notification('تذكير مهمة', {
+        body: task.text || '',
+        icon: 'icon-192.png'
+      });
+    } catch (e) {
+      alert('⏰ تذكير: ' + (task.text || 'مهمة'));
+    }
+  };
+
+  if ('Notification' in window) {
+    if (Notification.permission === 'granted') notify();
+    else if (Notification.permission !== 'denied') {
+      Notification.requestPermission().then(p => { if (p === 'granted') notify(); else alert('⏰ تذكير: ' + (task.text || 'مهمة')); });
+    } else {
+      alert('⏰ تذكير: ' + (task.text || 'مهمة'));
+    }
+  } else {
+    alert('⏰ تذكير: ' + (task.text || 'مهمة'));
+  }
+
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  playBeep();
+
+  // تلوين الصف في الواجهة إن وُجد
+  const items = document.querySelectorAll('#taskList li');
+  if (items[indexInUI]) {
+    items[indexInUI].classList.add('task-reminder');
+    setTimeout(() => items[indexInUI].classList.remove('task-reminder'), 6000);
+  }
+}
+
+// ⏲️ مراقبة التذكيرات
+let reminderTimer = null;
+function checkReminders() {
+  const now = Date.now();
+  let updated = false;
+
+  tasks.forEach((t, idx) => {
+    if (t && t.reminderAt && now >= t.reminderAt) {
+      // اطلق التذكير مرة واحدة ثم ألغِه
+      showReminder(t, idx);
+      t.reminderAt = null;
+      updated = true;
+    }
+  });
+
+  if (updated) {
+    localStorage.setItem('tasksList', JSON.stringify(tasks));
+    renderTasks();
+  }
+}
+
+function startReminderWatcher() {
+  if (reminderTimer) clearInterval(reminderTimer);
+  reminderTimer = setInterval(checkReminders, 5000); // كل 5 ثواني
+}
+
+  /**
+   * دالة لعرض قائمة المهام.
+   */
+function renderTasks() {
+  taskList.innerHTML = '';
+
+  tasks.forEach((rawTask, i) => {
+    // الحفاظ على الخلفية القديمة للبيانات (لو كانت نص فقط)
+    const task = (typeof rawTask === 'string') ? { text: rawTask, completed: false } : rawTask;
+    // تأكد من وجود خصائص جديدة
+    if (!task.hasOwnProperty('completed')) task.completed = false;
+    if (!task.hasOwnProperty('reminderAt')) task.reminderAt = null;
+    if (!task.hasOwnProperty('id')) task.id = Date.now() + '_' + Math.random().toString(36).slice(2);
+
+    // عنصر المهمة
+    const li = document.createElement('li');
+    li.style.display = 'flex';
+    li.style.alignItems = 'center';
+    li.style.justifyContent = 'space-between';
+    li.style.padding = '3px';
+    li.style.marginBottom = '8px';
+    li.style.background = '#f1f1f1';
+    li.style.borderRadius = '8px';
+    li.style.gap = '3px';
+    // الجهة اليسرى
+    const leftSide = document.createElement('div');
+    leftSide.style.display = 'flex';
+    leftSide.style.alignItems = 'center';
+    leftSide.style.gap = '4px';
+    leftSide.style.flex = '1';
+    leftSide.style.minWidth = '0';
+
+    // Checkbox
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = !!task.completed;
+
+    // أيقونة "تمت المهمة"
+    const checkIcon = document.createElement('span');
+    checkIcon.textContent = '   انتهى   ';
+    checkIcon.style.color = '#2ecc71';
+    checkIcon.style.display = 'inline-block';
+    checkIcon.style.opacity = task.completed ? '1' : '0';
+    checkIcon.style.transform = task.completed ? 'scale(1)' : 'scale(0.6)';
+
+    if (task.completed) checkIcon.classList.add('check-bounce');
+
+    // نص المهمة
+    const taskText = document.createElement('span');
+    taskText.textContent = task.text || '';
+    taskText.style.flex = '1';
+    taskText.style.minWidth = '0';
+    taskText.style.whiteSpace = 'normal';
+    taskText.style.wordBreak = 'break-word';
+    taskText.style.lineHeight = '1.4';
+    taskText.style.transition = 'color .3s, text-decoration .3s';
+
+    if (task.completed) {
+      taskText.style.textDecoration = 'line-through';
+      taskText.style.color = '#999';
+      li.style.background = '#d4ffd4';
+    }
+
+    // تغيير حالة الإكمال
+    checkbox.addEventListener('change', () => {
+      task.completed = checkbox.checked;
+      if (checkbox.checked) {
+        taskText.style.textDecoration = 'line-through';
+        taskText.style.color = '#999';
+        li.style.background = '#d4ffd4';
+        checkIcon.style.opacity = '1';
+        checkIcon.style.transform = 'scale(1)';
+      } else {
+        taskText.style.textDecoration = 'none';
+        taskText.style.color = '';
+        li.style.background = '#f1f1f1';
+        checkIcon.style.opacity = '0';
+        checkIcon.style.transform = 'scale(0.6)';
+      }
+      tasks[i] = task;
+      localStorage.setItem('tasksList', JSON.stringify(tasks));
+    });
+
+    // بادج وقت التذكير (لو موجود)
+    // if (task.reminderAt) {
+    //   const badge = document.createElement('span');
+    //   badge.className = 'reminder-badge';
+    //   badge.textContent = + formatTimeHM(task.reminderAt);
+    //   leftSide.appendChild(badge);
+    // }
+
+    // زر ⏰ تذكير
+    const reminderBtn = document.createElement('button');
+    reminderBtn.className = 'reminder-btn';
+    reminderBtn.textContent = task.reminderAt ? ' تعديل ' : 'تذكير';
+    reminderBtn.onclick = () => {
+      // اطلب دقائق من المستخدم
+      const def = task.reminderAt ? Math.max(1, Math.round((task.reminderAt - Date.now()) / 60000)) : 10;
+      const minutesStr = prompt('بعد كم دقيقة تريد التذكير؟', String(def));
+      if (minutesStr === null) return;
+      const mins = parseInt(minutesStr, 10);
+      if (isNaN(mins) || mins <= 0) {
+        alert('من فضلك أدخل رقم دقائق صحيح (1 أو أكثر)');
+        return;
+      }
+
+      // اطلب إذن الإشعارات مرة واحدة عند الحاجة
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+
+      task.reminderAt = Date.now() + mins * 60000;
+      tasks[i] = task;
+      localStorage.setItem('tasksList', JSON.stringify(tasks));
+      renderTasks();
+      checkReminders(); // في حال كانت المدة قصيرة
+    };
+
+    // زر إلغاء التذكير (لو محدد)
+    let cancelReminderBtn = null;
+    if (task.reminderAt) {
+      cancelReminderBtn = document.createElement('button');
+      cancelReminderBtn.className = 'cancel-reminder';
+      cancelReminderBtn.textContent = 'إلغاء ';
+      cancelReminderBtn.onclick = () => {
+        task.reminderAt = null;
+        tasks[i] = task;
+        localStorage.setItem('tasksList', JSON.stringify(tasks));
+        renderTasks();
+      };
+    }
+
+    // زر الحذف
+    const deleteBtn = document.createElement('button');
+deleteBtn.textContent = '🗑️';
+deleteBtn.className = 'delete-btn';
+deleteBtn.onclick = () => {
+  if (confirm('هل أنت متأكد أنك تريد حذف هذه المهمة؟')) {
+    tasks.splice(i, 1);
+    localStorage.setItem('tasksList', JSON.stringify(tasks));
+    renderTasks();
+  }
+};
+
+
+    // تركيب العناصر
+    leftSide.appendChild(checkbox);
+    leftSide.appendChild(checkIcon);
+    leftSide.appendChild(taskText);
+    li.appendChild(leftSide);
+    li.appendChild(reminderBtn);
+    if (cancelReminderBtn) li.appendChild(cancelReminderBtn);
+    li.appendChild(deleteBtn);
+
+    taskList.appendChild(li);
+    tasks[i] = task; // تأكد من حفظ الشكل الجديد
+  });
+
+  // تأكيد الحفظ (في حال تم ترقية شكل عناصر قديمة)
+  localStorage.setItem('tasksList', JSON.stringify(tasks));
+}
+
+
+  /**
+   * دالة لإضافة مهمة جديدة.
+   */
+window.addTask = function () {
+  const val = newTaskInput.value.trim();
+  if (!val) return;
+
+  const newItem = {
+    id: Date.now() + '_' + Math.random().toString(36).slice(2),
+    text: val,
+    completed: false,
+    reminderAt: null
+  };
+
+  tasks.push(newItem);
+  newTaskInput.value = '';
+  localStorage.setItem('tasksList', JSON.stringify(tasks));
+  renderTasks();
+  checkReminders();
+};
+
+
+  // عرض المهام عند تحميل الصفحة
+  renderTasks();
+startReminderWatcher();
+checkReminders(); // فحص أولي
+
+  // ==================== الدوال التمهيدية ====================
+  
+  /**
+   * دالة لإنشاء شريط الأجزاء الجانبي.
+   */
+  function initSidebar() {
+    parts.forEach((_, i) => {
+      const b = document.createElement("button");
+      b.textContent = `الجزء ${i+1}`;
+      b.onclick = () => renderPart(i);
+      sb.appendChild(b);
+    });
+    renderPart(current);
+  }
+
+  // ==================== تشغيل الصفحة بصوت القارئ (صوت لكل صفحة من EveryAyah) ====================
+  // ترتيب الأفضلية: البنا ثم عبد الباسط ثم مصطفى إسماعيل ثم الحصري ثم المنشاوي
+  // (ملفات مصطفى إسماعيل ناقصة في المصدر: الصفحات 50–502 و577 و582، فيتم تخطيه فيها)
+  const RECITERS = [
+    { name: "الشيخ محمود علي البنا",        folder: "mahmoud_ali_al_banna_32kbps" },
+    { name: "الشيخ عبد الباسط عبد الصمد",   folder: "Abdul_Basit_Murattal_192kbps" },
+    { name: "الشيخ مصطفى إسماعيل",          folder: "Mustafa_Ismail_48kbps",
+      has: p => p < 50 || (p > 502 && p !== 577 && p !== 582) },
+    { name: "الشيخ محمود خليل الحصري",      folder: "Husary_128kbps" },
+    { name: "الشيخ محمد صديق المنشاوي",     folder: "Minshawy_Murattal_128kbps" }
+  ];
+
+  const quranAudio = new Audio();
+  quranAudio.loop = true;          // الصفحة تُعاد تلقائيًا حتى يتم الإيقاف
+  quranAudio.preload = "auto";
+  let qPage = null, qReciterIdx = 0;
+  const qBtn = document.getElementById("quranPlayBtn");
+  const qName = document.getElementById("quranReciterName");
+
+  const quranUrl = (r, p) => `https://everyayah.com/data/${r.folder}/PageMp3s/Page${fmt(p)}.mp3`;
+
+  // أول قارئ متاح لهذه الصفحة بدءًا من الترتيب المحدد
+  function nextReciterIdx(from, p) {
+    for (let i = from; i < RECITERS.length; i++) {
+      if (!RECITERS[i].has || RECITERS[i].has(p)) return i;
+    }
+    return -1;
+  }
+
+  function resetQuranUI() {
+    if (qBtn) qBtn.textContent = "▶️ استماع";
+    if (qName) qName.textContent = "";
+  }
+
+  function loadQuran(p, startIdx) {
+    const i = nextReciterIdx(startIdx, p);
+    if (i < 0) return false;
+    qReciterIdx = i;
+    qPage = p;
+    quranAudio.src = quranUrl(RECITERS[i], p);
+    if (qName) qName.textContent = "🎧 " + RECITERS[i].name;
+    return true;
+  }
+
+  // إيقاف كامل وتصفير (عند تغيير الصفحة أو إغلاق العارض)
+  function stopQuranAudio() {
+    qPage = null;
+    quranAudio.pause();
+    quranAudio.removeAttribute("src");
+    quranAudio.load();
+    resetQuranUI();
+  }
+
+  if (qBtn) {
+    qBtn.onclick = async () => {
+      if (!currentImagePage) return;
+      // نفس الزر: لو شغّال → إيقاف مؤقت
+      if (qPage === currentImagePage && !quranAudio.paused) {
+        quranAudio.pause();
+        return;
+      }
+      audioPlayer.pause();            // إيقاف تسجيلي الخاص لو كان شغالًا
+      if (qPage !== currentImagePage || !quranAudio.getAttribute("src")) {
+        if (!loadQuran(currentImagePage, 0)) {
+          alert("⚠️ لا يوجد صوت متاح لهذه الصفحة");
+          return;
+        }
+      }
+      try { await quranAudio.play(); } catch (e) { /* الخطأ يعالجه حدث error */ }
+    };
+  }
+
+  quranAudio.addEventListener("play",  () => { if (qBtn) qBtn.textContent = "⏸️ إيقاف مؤقت"; });
+  quranAudio.addEventListener("pause", () => { if (qBtn) qBtn.textContent = "▶️ استماع"; });
+
+  // لو فشل تحميل الصوت → ننتقل تلقائيًا للقارئ التالي في الترتيب
+  quranAudio.addEventListener("error", () => {
+    if (qPage === null || !quranAudio.getAttribute("src")) return;
+    if (loadQuran(qPage, qReciterIdx + 1)) {
+      quranAudio.play().catch(() => {});
+    } else {
+      stopQuranAudio();
+      alert("⚠️ تعذر تشغيل صوت هذه الصفحة. تأكد من الاتصال بالإنترنت.");
+    }
+  });
+
+  // ==================== مواقيت الصلاة (إدفو) وبداية اليوم عند الفجر ====================
+  const EDFU = { lat: 24.9778, lng: 32.8742, tz: "Africa/Cairo", name: "إدفو" };
+  const FAJR_ANGLE = 19.5; // زاوية الهيئة المصرية العامة للمساحة
+  const pad2 = n => String(n).padStart(2, "0");
+
+  // التاريخ والوقت الحاليين بتوقيت القاهرة (نفس توقيت إدفو)
+  function cairoNow() {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: EDFU.tz, year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date());
+    const o = {};
+    parts.forEach(p => o[p.type] = p.value);
+    return { y: +o.year, m: +o.month, d: +o.day, min: (+o.hour) * 60 + (+o.minute) + (+o.second) / 60 };
+  }
+
+  // فرق التوقيت عن UTC (يراعي التوقيت الصيفي في مصر)
+  function cairoOffsetHours(y, m, d) {
+    const t = new Date(Date.UTC(y, m - 1, d, 12));
+    const h = +new Intl.DateTimeFormat("en-GB", { timeZone: EDFU.tz, hour: "2-digit", hourCycle: "h23" }).format(t);
+    return h - 12;
+  }
+
+  // حساب الفجر محليًا (احتياطي لو مفيش إنترنت) - الناتج بالدقائق من منتصف الليل
+  function calcFajrMinutes(y, m, d) {
+    const rad = Math.PI / 180;
+    const jd = Date.UTC(y, m - 1, d, 12) / 86400000 + 2440587.5;
+    const D = jd - 2451545.0;
+    const g = ((357.529 + 0.98560028 * D) % 360) * rad;
+    const q = (280.459 + 0.98564736 * D) % 360;
+    const L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad;
+    const e = (23.439 - 0.00000036 * D) * rad;
+    let RA = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / rad / 15;
+    RA = ((RA % 24) + 24) % 24;
+    const eqt = ((q / 15 - RA + 12) % 24 + 24) % 24 - 12;
+    const decl = Math.asin(Math.sin(e) * Math.sin(L));
+    const noon = 12 + cairoOffsetHours(y, m, d) - EDFU.lng / 15 - eqt;
+    const lat = EDFU.lat * rad;
+    const cosH = (-Math.sin(FAJR_ANGLE * rad) - Math.sin(decl) * Math.sin(lat)) / (Math.cos(decl) * Math.cos(lat));
+    const H = Math.acos(Math.max(-1, Math.min(1, cosH))) / rad / 15;
+    return Math.round((noon - H) * 60);
+  }
+
+  // ذاكرة مؤقتة لمواعيد الفجر القادمة من الإنترنت
+  function readFajrCache() {
+    try { return JSON.parse(localStorage.getItem("fajrCache") || "{}"); } catch (e) { return {}; }
+  }
+  function writeFajrCache(c) {
+    const keys = Object.keys(c).sort();
+    while (keys.length > 40) delete c[keys.shift()]; // نحتفظ بآخر 40 يوم فقط
+    localStorage.setItem("fajrCache", JSON.stringify(c));
+  }
+  const dateKeyOf = (y, m, d) => `${y}-${pad2(m)}-${pad2(d)}`;
+
+  function getFajrMinutes(y, m, d) {
+    const c = readFajrCache();
+    const k = dateKeyOf(y, m, d);
+    return (typeof c[k] === "number") ? c[k] : calcFajrMinutes(y, m, d);
+  }
+  function isFajrFromAPI(y, m, d) {
+    return typeof readFajrCache()[dateKeyOf(y, m, d)] === "number";
+  }
+
+  // جلب موعد الفجر من الإنترنت (Aladhan - الهيئة المصرية العامة للمساحة)
+  async function fetchFajrFromAPI(y, m, d) {
+    const url = `https://api.aladhan.com/v1/timings/${pad2(d)}-${pad2(m)}-${y}` +
+      `?latitude=${EDFU.lat}&longitude=${EDFU.lng}&method=5&timezonestring=${EDFU.tz}`;
+    const r = await fetch(url);
+    const j = await r.json();
+    const mm = /(\d{1,2}):(\d{2})/.exec(j.data.timings.Fajr);
+    if (!mm) throw new Error("bad fajr");
+    const c = readFajrCache();
+    c[dateKeyOf(y, m, d)] = (+mm[1]) * 60 + (+mm[2]);
+    writeFajrCache(c);
+  }
+
+  // تنسيق الوقت 12 ساعة بالعربي
+  function fmtTime12(min) {
+    let h = Math.floor(min / 60), mi = min % 60;
+    const ap = h >= 12 ? "م" : "ص";
+    h = h % 12 || 12;
+    return `${h}:${pad2(mi)} ${ap}`;
+  }
+
+  // مفتاح "يوم المراجعة" الحالي: يبدأ من أذان الفجر وينتهي قبل فجر اليوم التالي
+  function getDayKey() {
+    const n = cairoNow();
+    let { y, m, d } = n;
+    if (n.min < getFajrMinutes(y, m, d)) {
+      const prev = new Date(Date.UTC(y, m - 1, d - 1));
+      y = prev.getUTCFullYear(); m = prev.getUTCMonth() + 1; d = prev.getUTCDate();
+    }
+    return dateKeyOf(y, m, d);
+  }
+
+  // تسجيل مراجعة واحدة في يوم المراجعة الحالي
+  function recordReview() {
+    const key = getDayKey();
+    const stats = JSON.parse(localStorage.getItem("calendarStats") || "{}");
+    stats[key] = (stats[key] || 0) + 1;
+    localStorage.setItem("calendarStats", JSON.stringify(stats));
+  }
+
+  // عرض موعد الفجر فوق صفحة المراجعة اليومية
+  function renderFajrInfo() {
+    const el = document.getElementById("fajrInfo");
+    if (!el) return;
+    const n = cairoNow();
+    const f = getFajrMinutes(n.y, n.m, n.d);
+    const approx = isFajrFromAPI(n.y, n.m, n.d) ? "" : " (تقريبي)";
+    el.innerHTML = `🕌 صلاة الصبح الساعة <b>${fmtTime12(f)}</b>${approx}`;
+  }
+
+  /**
+   * دالة لتوليد التقويم الشهري وعرض إحصائيات المراجعة.
+   */
+  function generateCalendar() {
+    const cal = document.getElementById("calendarContainer");
+    if (!cal) return;
+    cal.innerHTML = "";
+    renderFajrInfo();
+
+    const todayKey = getDayKey();
+    const [y, m] = todayKey.split("-").map(Number);
+    const totalDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const startDay = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(); // 0 = الأحد
+    const stats = JSON.parse(localStorage.getItem("calendarStats") || "{}");
+    const months = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
+    let monthTotal = 0;
+    for (let d = 1; d <= totalDays; d++) monthTotal += stats[dateKeyOf(y, m, d)] || 0;
+
+    const head = document.createElement("div");
+    head.style.cssText = "grid-column:1/-1; text-align:center; font-weight:bold; font-size:13px; color:#023e8a;";
+    head.textContent = `${months[m - 1]} ${y} — الإجمالي: ${monthTotal} صفحة`;
+    cal.appendChild(head);
+
+    const rb = document.getElementById("calResetBtn");
+    if (rb) {
+      rb.onclick = () => {
+        if (confirm("هل أنت متأكد أنك تريد محو السجل بالكامل؟")) {
+          localStorage.removeItem("calendarStats");
+          generateCalendar();
+        }
+      };
+    }
+
+    for (let i = 0; i < startDay; i++) cal.appendChild(document.createElement("div"));
+
+    for (let d = 1; d <= totalDays; d++) {
+      const key = dateKeyOf(y, m, d);
+      const count = stats[key] || 0;
+      const cell = document.createElement("div");
+      cell.style.cssText = "padding:1px; border-radius:6px; text-align:center; border:1px solid #ccc; font-size:10px; background:#f9f9f9; font-weight:bold;";
+      cell.innerHTML = `
+        <div style="font-weight:bold; font-size:10px;">${d}</div>
+        <div style="color:#0077b6; font-weight:bold;">${count > 0 ? `${count} صفحة` : "-"}</div>`;
+      if (key === todayKey) {
+        cell.style.outline = "2px solid #0077b6";
+        cell.style.background = "#e3f2fd";
+      }
+      cal.appendChild(cell);
+    }
+  }
+
+  // تشغيل التحديث التلقائي لموعد الفجر وتغيّر اليوم
+  function initFajr() {
+    let lastKey = getDayKey();
+    let lastFetchedDay = "";
+
+    const refresh = async () => {
+      const n = cairoNow();
+      const dayStr = dateKeyOf(n.y, n.m, n.d);
+      if (lastFetchedDay !== dayStr) {          // مرة كل يوم (أو عند الرجوع للتطبيق)
+        lastFetchedDay = dayStr;
+        try { await fetchFajrFromAPI(n.y, n.m, n.d); }
+        catch (e) { lastFetchedDay = ""; console.warn("تعذر جلب موعد الفجر، سيُستخدم الحساب المحلي"); }
+      }
+      const key = getDayKey();
+      lastKey = key;
+      const cs = document.getElementById("calendarSection");
+      if (cs && cs.style.display === "block") generateCalendar();
+      else renderFajrInfo();
+    };
+
+    refresh();
+    setInterval(() => {                          // فحص كل 30 ثانية: هل بدأ يوم جديد؟
+      const n = cairoNow();
+      const dayStr = dateKeyOf(n.y, n.m, n.d);
+      if (getDayKey() !== lastKey || dayStr !== lastFetchedDay) refresh();
+    }, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  }
+
+  // ==================== الإعدادات عند تحميل الصفحة ====================
+
+  window.onload = () => {
+    initSidebar();
+    initFajr();
+    
+   const savedHighlight = parseInt(localStorage.getItem("highlightedPage"));
+if (savedHighlight) {
+  highlightedPage = savedHighlight;
+  // نحدد الجزء اللي فيه الصفحة
+  const idx = parts.findIndex(([s,e]) => savedHighlight >= s && savedHighlight <= e);
+  if (idx >= 0) renderPart(idx); // هيعرض الجزء ويظلل الصفحة
+}
+
+    
+    // إخفاء قائمة الإعدادات عند النقر خارجها
+  ["click", "touchstart"].forEach(evt => {
+  document.addEventListener(evt, function (event) {
+    const settingsMenu = document.getElementById('settingsMenu');
+    const settingsBtn = document.querySelector('#bottomNav button[title="الإعدادات"]');
+
+    if (
+      settingsMenu &&
+      settingsMenu.style.display === 'block' &&
+      !settingsMenu.contains(event.target) &&
+      !settingsBtn.contains(event.target)
+    ) {
+      settingsMenu.style.display = 'none';
+    }
+  });
+});
+
+    
+    // إظهار وإخفاء قائمة المواقع الهامة
+    const importantSitesBtn = document.getElementById('importantSitesBtn');
+    const importantSitesList = document.getElementById('importantSitesList');
+    if (importantSitesBtn && importantSitesList) {
+      importantSitesBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const isOpen = importantSitesList.style.display === 'block';
+        importantSitesList.style.display = isOpen ? 'none' : 'block';
+      });
+
+      importantSitesList.addEventListener('click', function(e) {
+        e.stopPropagation();
+      });
+
+      document.addEventListener('click', function() {
+        importantSitesList.style.display = 'none';
+      });
+    }
+
+
+  };
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
